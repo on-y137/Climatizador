@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123c36">
+  <title>Climatizador</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell top-inner">
+      <h1>Climatizador</h1>
+      <span id="connection" class="pill neutral" role="status">Conectando</span>
+    </div>
+  </header>
+  <nav class="navigation" aria-label="Secciones">
+    <div class="shell">
+      <a href="#monitor">Monitoreo</a>
+      <a href="#configuration">Ajustes</a>
+      <a href="#history">Historial</a>
+    </div>
+  </nav>
+
+  <main class="shell">
+    <section id="monitor" aria-labelledby="monitor-title">
+      <div class="heading">
+        <h2 id="monitor-title">Monitoreo</h2>
+        <p id="measurement" class="muted">Esperando la primera medición</p>
+      </div>
+      <div class="metrics">
+        <article class="card metric air">
+          <h3>Temperatura interior</h3>
+          <p><strong id="air">—</strong><span>°C</span></p>
+        </article>
+        <article class="card metric humidity">
+          <h3>Humedad interior</h3>
+          <p><strong id="humidity">—</strong><span>% HR</span></p>
+        </article>
+        <article class="card metric water">
+          <h3>Temperatura del agua</h3>
+          <p><strong id="water">—</strong><span>°C</span></p>
+        </article>
+      </div>
+
+      <div class="monitor-details">
+        <article class="card controller">
+          <div class="heading tight">
+            <h3>Control automático</h3>
+            <div class="actions">
+              <span id="relay" class="pill neutral">Calentador —</span>
+              <span id="fan" class="pill neutral">Ventilador —</span>
+            </div>
+          </div>
+          <p id="mode">Esperando el estado del equipo</p>
+          <dl class="facts">
+            <div><dt>Desde el reinicio</dt><dd id="uptime">—</dd></div>
+            <div><dt>Hora en Perú (UTC−5)</dt><dd id="clock">—</dd></div>
+          </dl>
+          <ul id="warnings" class="warnings" aria-label="Advertencias activas" hidden></ul>
+        </article>
+        <article class="card sensors">
+          <h3>Sensores</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Sensor</th><th scope="col">°C</th><th scope="col">% HR</th><th scope="col">Estado</th><th scope="col">Errores</th></tr></thead>
+              <tbody id="sensor-rows">
+                <tr><th scope="row">Sensor interior 1</th><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+                <tr><th scope="row">Sensor interior 2</th><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+                <tr><th scope="row">Sensor en el agua</th><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p id="probe-last" class="muted" hidden></p>
+        </article>
+      </div>
+    </section>
+
+    <section id="configuration" aria-labelledby="config-title">
+      <div class="heading">
+        <h2 id="config-title">Ajustes</h2>
+        <p id="pending" class="pill neutral">Cargando ajustes</p>
+      </div>
+      <article class="card settings">
+        <p class="capability">El calentador aumenta la temperatura del agua. El ventilador ayuda a evacuar el exceso de calor o humedad si la cámara tiene salida de aire.</p>
+        <form id="settings-form" autocomplete="off">
+          <div class="targets">
+            <label for="set-water">Temperatura máxima del agua (°C)
+              <input id="set-water" name="water" type="number" step="0.1" inputmode="decimal" required disabled>
+              <span id="active-water" class="muted">Configuración actual —</span>
+            </label>
+            <label for="set-air">Objetivo de temperatura interior (°C)
+              <input id="set-air" name="air" type="number" step="0.1" inputmode="decimal" required disabled>
+              <span id="active-air" class="muted">Configuración actual —</span>
+            </label>
+            <label for="set-humidity">Objetivo de humedad interior (% HR)
+              <input id="set-humidity" name="humidity" type="number" step="0.1" inputmode="decimal" required disabled>
+              <span id="active-humidity" class="muted">Configuración actual —</span>
+            </label>
+          </div>
+          <div class="form-bottom">
+            <label for="admin-key">Contraseña
+              <input id="admin-key" type="password" autocomplete="off" maxlength="64" spellcheck="false" required disabled>
+            </label>
+            <div class="actions">
+              <button id="save" type="submit" disabled>Guardar ajustes</button>
+              <button id="sync" type="button" class="secondary" disabled>Sincronizar hora</button>
+            </div>
+          </div>
+          <p id="config-message" class="message" role="status"></p>
+        </form>
+        <details id="sensor-calibration">
+          <summary>Calibración de sensores</summary>
+          <p class="muted" id="calibration-help">Desmarca «Usar» para excluir una medición del control y del historial nuevo. El calentador requiere la temperatura del agua y al menos una temperatura interior.</p>
+          <form id="calibration-form" method="post" autocomplete="off" aria-describedby="calibration-help">
+            <table class="calibration-table">
+              <thead><tr><th scope="col">Medición</th><th scope="col">Original</th><th scope="col">Corrección</th></tr></thead>
+              <tbody>
+                <tr>
+                  <th scope="row"><label for="cal-temp1">Temperatura interior 1 (°C)</label>
+                    <label class="use-reading"><input id="use-temp1" type="checkbox" aria-label="Usar temperatura interior 1" checked disabled> Usar</label></th>
+                  <td id="raw-temp1">—</td>
+                  <td><input id="cal-temp1" type="number" step="0.1" required disabled>
+                    <small class="muted" id="saved-temp1"></small></td>
+                </tr>
+                <tr>
+                  <th scope="row"><label for="cal-dht1">Humedad interior 1 (pp)</label>
+                    <label class="use-reading"><input id="use-dht1" type="checkbox" aria-label="Usar humedad interior 1" checked disabled> Usar</label></th>
+                  <td id="raw-dht1">—</td>
+                  <td><input id="cal-dht1" type="number" step="0.1" required disabled>
+                    <small class="muted" id="saved-dht1"></small></td>
+                </tr>
+                <tr>
+                  <th scope="row"><label for="cal-temp2">Temperatura interior 2 (°C)</label>
+                    <label class="use-reading"><input id="use-temp2" type="checkbox" aria-label="Usar temperatura interior 2" checked disabled> Usar</label></th>
+                  <td id="raw-temp2">—</td>
+                  <td><input id="cal-temp2" type="number" step="0.1" required disabled>
+                    <small class="muted" id="saved-temp2"></small></td>
+                </tr>
+                <tr>
+                  <th scope="row"><label for="cal-dht2">Humedad interior 2 (pp)</label>
+                    <label class="use-reading"><input id="use-dht2" type="checkbox" aria-label="Usar humedad interior 2" checked disabled> Usar</label></th>
+                  <td id="raw-dht2">—</td>
+                  <td><input id="cal-dht2" type="number" step="0.1" required disabled>
+                    <small class="muted" id="saved-dht2"></small></td>
+                </tr>
+                <tr>
+                  <th scope="row"><label for="cal-water">Temperatura del agua (°C)</label>
+                    <label class="use-reading"><input id="use-water" type="checkbox" aria-label="Usar temperatura del agua" checked disabled> Usar</label></th>
+                  <td id="raw-water">—</td>
+                  <td><input id="cal-water" type="number" step="0.1" required disabled>
+                    <small class="muted" id="saved-water"></small></td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="form-bottom">
+              <label for="calibration-key">Contraseña
+                <input id="calibration-key" type="password" autocomplete="off" maxlength="64" spellcheck="false" required disabled>
+              </label>
+              <button id="calibration-save" type="submit" disabled>Guardar calibración</button>
+            </div>
+            <p id="calibration-message" class="message" role="status"></p>
+          </form>
+        </details>
+        <details id="notice-history">
+          <summary>Historial de avisos</summary>
+          <p id="notice-history-message" class="message" role="status"></p>
+          <ul id="notice-history-list" class="notice-history-list" hidden></ul>
+        </details>
+        <details class="firmware-update">
+          <summary>Actualizar firmware por Wi-Fi</summary>
+          <p class="muted" id="firmware-help">Selecciona el archivo <code>firmware.bin</code> de este proyecto. El calentador y el ventilador se apagarán durante la actualización. Mantén el equipo conectado a la corriente.</p>
+          <form id="firmware-form" autocomplete="off" method="post">
+            <div class="form-bottom">
+              <label for="firmware-file">Archivo de firmware
+                <input id="firmware-file" type="file" accept=".bin" required aria-describedby="firmware-help">
+              </label>
+              <label for="firmware-key">Contraseña
+                <input id="firmware-key" type="password" autocomplete="off" maxlength="64" required>
+              </label>
+              <button id="firmware-send" type="submit" disabled>Actualizar</button>
+            </div>
+            <p id="firmware-message" class="message" role="status"></p>
+          </form>
+        </details>
+      </article>
+    </section>
+
+    <section id="history" aria-labelledby="history-title">
+      <div class="heading">
+        <div><h2 id="history-title">Historial</h2><p class="muted">Una muestra cada 5 minutos · Eje de tiempo de funcionamiento</p></div>
+        <div class="history-actions">
+          <label class="period" for="period">Periodo
+          <select id="period">
+            <option value="1">Última hora</option>
+            <option value="6">Últimas 6 horas</option>
+            <option value="12">Últimas 12 horas</option>
+            <option value="24">Últimas 24 horas</option>
+            <option value="48">Últimas 48 horas</option>
+          </select>
+          </label>
+          <label class="period" for="chart-scale">Escala vertical
+            <select id="chart-scale">
+              <option value="auto">Automática</option>
+              <option value="zero">Desde 0</option>
+            </select>
+          </label>
+          <button id="download-history" type="button" disabled aria-describedby="download-help">Descargar CSV</button>
+        </div>
+      </div>
+      <p id="download-help" class="muted">Selecciona el periodo del archivo.</p>
+      <p id="download-message" class="message" role="status"></p>
+      <p id="history-message" class="message" role="status"></p>
+      <div class="charts">
+        <article class="card chart air">
+          <h3 id="chart-air-label">Temperatura interior · °C</h3>
+          <canvas id="chart-air" tabindex="0" aria-labelledby="chart-air-label" aria-describedby="history-help"></canvas>
+        </article>
+        <article class="card chart water">
+          <h3 id="chart-water-label">Temperatura del agua · °C</h3>
+          <canvas id="chart-water" tabindex="0" aria-labelledby="chart-water-label" aria-describedby="history-help"></canvas>
+        </article>
+        <article class="card chart humidity">
+          <h3 id="chart-humidity-label">Humedad interior · % HR</h3>
+          <canvas id="chart-humidity" tabindex="0" aria-labelledby="chart-humidity-label" aria-describedby="history-help"></canvas>
+        </article>
+      </div>
+      <p id="history-help" class="muted history-help">Toque la gráfica o use las teclas de flecha para consultar una muestra.</p>
+      <p id="point" class="point" aria-live="polite">Sin muestra seleccionada</p>
+    </section>
+  </main>
+  <footer class="shell footer"><span id="firmware">ESP32</span></footer>
+</body>
+</html>

@@ -4,8 +4,9 @@ Controlador para una cámara de humidificación. Dos DHT22 miden la temperatura 
 
 ## Documentación
 
-- [Manual de uso (PDF)](documentacion/Manual%20de%20uso%20del%20climatizador.pdf) con capturas anotadas del panel.
-- [Construcción](documentacion/construccion/README.md) con las conexiones, la lista de componentes y las carpetas de diagramas y planos.
+- [Manual de uso (PDF)](documentacion/Manual%20de%20uso%20del%20climatizador%20-%20para%20compartir.pdf) con capturas anotadas del panel.
+- [Plano de dimensiones (PDF)](documentacion/construccion/planos/Dimensiones%20Climatizador.pdf).
+- [Plano de partes (PDF)](documentacion/construccion/planos/Partes%20Climatizador.pdf).
 
 ## Uso del panel
 
